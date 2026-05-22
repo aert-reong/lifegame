@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width">
+    <title>JS Bin</title>
+
+    <style>
+        .cell {
+            display:inline-block;
+            border:1px solid white;
+            background-color:lightgray;
+            width:10px;
+            height:10px;
+            margin:0px 0px;
+        }
+        body {
+        font-family: Arial, sans-serif;
+        text-align: center;
+        background: #f4f4f4;
+    }
+
+        #board {
+        display: inline-block;
+        line-height: 0;
+        margin-top: 10px;
+        border: 3px solid #333;
+        background: white;
+        padding: 5px;
+    }
+        button {
+        margin: 5px;
+        padding: 8px 15px;
+        font-size: 14px;
+        cursor: pointer;
+    }
+</style>
+</head>
+
+<body>
+
+<button onclick="clearWorld();">clear</button>
+<button onclick="clearInterval(myInterval);">stop</button>
+<button onclick="NextGeneration();">next</button>
+<button onclick="myInterval = setInterval(NextGeneration, 300);">start</button>
+<button onclick="intro()">intro</button>
+<hr/>
+
+<div id="board">
+
+<script>
+
+const size = 20;
+const arraySize = size * size;
+
+const neighbor = [
+    [-1,-1], [-1,0], [-1,1],
+    [0,-1],          [0,1],
+    [1,-1],  [1,0], [1,1]
+];
+
+var curr = Array(arraySize);
+curr.fill(0);
+
+var next = Array(arraySize);
+
+var myInterval;
+
+for (let i=0; i<size; i++) {
+
+    for (let j=0; j<size; j++) {
+
+        let id = i * size + j;
+
+        document.write(
+            `<div class="cell" 
+                  id="${id}" 
+                  onclick="Toggle(this, '${id}');">
+            </div>`
+        );
+    }
+
+    document.write("<br/>");
+}
+
+function nextState(id) {
+
+    const i = parseInt(id / size);
+    const j = id % size;
+
+    let count = 0;
+
+    for (let k=0; k<8; k++) {
+
+        const ii = i + neighbor[k][0];
+        const jj = j + neighbor[k][1];
+
+        if (ii < 0 || ii >= size) continue;
+        if (jj < 0 || jj >= size) continue;
+
+        if (curr[ii * size + jj] == 1)
+            count++;
+    }
+
+    if (curr[i * size + j] == 1 &&
+        (count == 2 || count == 3))
+        return 1;
+
+    if (curr[i * size + j] == 0 &&
+        count == 3)
+        return 1;
+
+    return 0;
+}
+
+function NextGeneration() {
+
+    console.log(curr);
+
+    for (let id=0; id<arraySize; id++)
+        next[id] = nextState(id);
+
+    for (let id=0; id<arraySize; id++)
+        curr[id] = next[id];
+
+    drawWorld();
+}
+
+function drawWorld() {
+
+    for (let id=0; id<arraySize; id++) {
+
+        let element = document.getElementById(String(id));
+
+        if (curr[id])
+            element.style.backgroundColor = "gray";
+        else
+            element.style.backgroundColor = "lightgray";
+    }
+}
+
+function Toggle(element, id) {
+
+    if (element.style.backgroundColor == 'gray') {
+
+        element.style.backgroundColor = 'lightgray';
+        curr[parseInt(id)] = 0;
+
+    } else {
+
+        element.style.backgroundColor = 'gray';
+        curr[parseInt(id)] = 1;
+    }
+}
+
+function clearWorld() {
+
+    curr.fill(0);
+    drawWorld();
+}
+
+function intro() {
+
+    clearWorld();
+
+    const pattern = [
+        1,2,3,5,
+        22,24,25,
+        41,43,45,
+        83,
+        102,104,
+        123,
+
+        9,
+        28,30,
+        47,51,
+        69,
+        89,
+        106,107,108,109,110,111,112,
+
+        14,18,
+        33,35,37,38,
+        54,58,
+        77,78,
+        95,98,
+        114,116,
+        135,
+
+        181,182,183,
+        203,
+        221,222,223,
+        241,
+        261,262,263,
+
+        185,186,187,
+        205,207,
+        225,227,
+        245,247,
+        265,266,267,
+
+        189,190,191,
+        211,
+        229, 230,231,
+        249,
+        269,270,271,
+
+        193,194,195,
+        213,
+        233,234,235,
+        255,
+        273,274,275,
+
+        301,302,303,
+        323,
+        341,342,343,
+        363,
+        381,382,383,
+
+        305,307,
+        325,327,
+        345,346,347,
+        367,387,
+
+        309,
+        329,
+        349,350,351,
+        369,371,
+        389,390,391,
+
+        313,314,315,
+        333,335,
+        353,354,355,
+        375,395
+
+
+
+    ];
+
+    for(let id of pattern) {
+
+        if(id < arraySize) {
+            curr[id] = 1;
+        }
+    }
+
+    drawWorld();
+}
+
+
+
+</script>
+
+</div>
+
+</body>
+</html>
